@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Icon from '../../components/Icon.astro';
-import { siteConfig } from '../../config/site';
+import { siteConfig } from '../../lib/site';
 import { formatDate, getAllPosts } from '../../lib/blog';
 
 const posts = await getAllPosts();

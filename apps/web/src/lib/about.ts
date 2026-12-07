@@ -1,4 +1,5 @@
-import { siteConfig, type AboutPage, type SiteConfig } from '../config/site';
+import type { AboutPage, SiteConfig } from '../config/site';
+import { siteConfig } from './site';
 
 /** The About copy the template ships, used when `siteConfig.about` is not set. */
 function defaultAbout(name: string): AboutPage {

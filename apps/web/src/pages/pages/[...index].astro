@@ -2,7 +2,7 @@
 import type { GetStaticPaths } from 'astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageList from '../../components/PageList.astro';
-import { siteConfig } from '../../config/site';
+import { siteConfig } from '../../lib/site';
 import { getAllPages, getPageSections, pagesIndexLabel, sectionTitleId } from '../../lib/pages';
 
 // Every page, grouped by its `section`. Only a site whose pages have
