@@ -1,0 +1,68 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Cta from '../../components/Cta.astro';
+import PageList from '../../components/PageList.astro';
+import { getAllPages, getPageSections, morePagesInSection, sectionHref } from '../../lib/pages';
+
+/** How many other pages of its section a page links to at its end. */
+const MORE_IN_SECTION = 5;
+
+// Only the pages in src/content/pages exist; any other /pages/<slug> is a 404.
+export const getStaticPaths = (async () =>
+  (await getAllPages()).map((page) => ({
+    params: { slug: page.slug },
+    props: { page }
+  }))) satisfies GetStaticPaths;
+
+const { page } = Astro.props;
+const { Content } = await render(page.entry);
+// A page with a section names it above its title and ends with the other
+// pages of that section; a page without one has neither.
+const section = page.section
+  ? (await getPageSections()).find((group) => group.pages.some((p) => p.slug === page.slug))
+  : undefined;
+const more = section ? morePagesInSection(section, page.slug, MORE_IN_SECTION) : [];
+---
+
+<BaseLayout title={page.title} description={page.description || undefined}>
+  <article data-component="page" class="py-24 sm:py-28">
+    <div class="mx-auto w-full max-w-3xl px-4 sm:px-6 lg:px-8">
+      {
+        section && (
+          <a
+            href={sectionHref(section)}
+            class="text-sm font-semibold text-primary transition-colors hover:text-foreground"
+          >
+            {section.title}
+          </a>
+        )
+      }
+      <h1 class:list={[section && 'mt-3', 'text-4xl font-bold tracking-tight sm:text-5xl']}>
+        {page.title}
+      </h1>
+      {page.description && <p class="mt-4 text-lg text-muted-foreground">{page.description}</p>}
+      <div class="prose mt-10 max-w-none">
+        <Content />
+      </div>
+      {
+        section && more.length > 0 && (
+          <aside
+            aria-labelledby="more-in-section"
+            data-component="more-in-section"
+            class="mt-16 border-t border-border pt-10"
+          >
+            <h2 id="more-in-section" class="text-lg font-semibold">
+              More in {section.title}
+            </h2>
+            <div class="mt-6">
+              <PageList pages={more} />
+            </div>
+          </aside>
+        )
+      }
+    </div>
+  </article>
+  <Cta />
+</BaseLayout>

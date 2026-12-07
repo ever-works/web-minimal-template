@@ -2,31 +2,60 @@
 import { siteConfig } from '../config/site';
 import Icon from './Icon.astro';
 import { liveLinks } from '../lib/sections';
+import { HEADER_LIMITS, withPageLinks } from '../lib/nav';
+import { getHeaderPageLinks } from '../lib/pages';
 
-// The nav without links to sections the site does not show.
-const nav = liveLinks(siteConfig.nav);
+// The nav without links to sections the site does not show, plus the site's
+// Markdown pages (`src/content/pages`): inline as many as fit
+// (`HEADER_LIMITS`), all of them in the mobile menu.
+const configNav = liveLinks(siteConfig.nav);
+const pages = await getHeaderPageLinks();
+const nav = withPageLinks(configNav, pages, HEADER_LIMITS);
+const menu = withPageLinks(configNav, pages);
+const pageHrefs = new Set(pages.map((page) => page.href));
+// Page titles have no fixed length: with page links in it, the nav shows
+// inline only from the `lg` breakpoint and page links may truncate instead
+// of pushing the logo or the buttons out of the header.
+const wide = nav.length > configNav.length;
+const base = 'text-sm text-muted-foreground transition-colors hover:text-foreground';
+const linkClass = (href: string) => {
+  if (!wide) return base;
+  if (pageHrefs.has(href)) return `min-w-0 max-w-40 truncate ${base}`;
+  return `shrink-0 whitespace-nowrap ${base}`;
+};
 ---
 
 <header data-component="site-header" class="sticky top-0 z-50 border-b border-border bg-background/80 backdrop-blur-md">
   <div class="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
-    <a href="/" class="flex items-center gap-2 font-semibold">
+    <a
+      href="/"
+      class={wide ? 'flex shrink-0 items-center gap-2 font-semibold' : 'flex items-center gap-2 font-semibold'}
+    >
       <span class="grid h-8 w-8 place-items-center rounded-lg bg-primary text-primary-foreground">
         {siteConfig.name.charAt(0)}
       </span>
       <span class="text-lg">{siteConfig.name}</span>
     </a>
 
-    <nav class="hidden items-center gap-8 md:flex">
+    <nav
+      class={wide ? 'hidden min-w-0 items-center gap-6 px-6 lg:flex' : 'hidden items-center gap-8 md:flex'}
+    >
       {
         nav.map((item) => (
-          <a href={item.href} class="text-sm text-muted-foreground transition-colors hover:text-foreground">
+          <a
+            href={item.href}
+            title={pageHrefs.has(item.href) ? item.label : undefined}
+            class={linkClass(item.href)}
+          >
             {item.label}
           </a>
         ))
       }
     </nav>
 
-    <div class="hidden items-center gap-2 md:flex">
+    <div
+      class={wide ? 'hidden shrink-0 items-center gap-2 lg:flex' : 'hidden items-center gap-2 md:flex'}
+    >
       <button
         type="button"
         data-theme-toggle
@@ -48,16 +77,22 @@ const nav = liveLinks(siteConfig.nav);
       type="button"
       data-menu-toggle
       aria-label="Toggle menu"
-      class="inline-flex h-9 w-9 items-center justify-center rounded-lg text-foreground hover:bg-muted md:hidden"
+      class:list={[
+        'inline-flex h-9 w-9 items-center justify-center rounded-lg text-foreground hover:bg-muted',
+        wide ? 'lg:hidden' : 'md:hidden'
+      ]}
     >
       <Icon name="menu" class="h-5 w-5" />
     </button>
   </div>
 
-  <div data-mobile-menu class="hidden border-t border-border md:hidden">
+  <div
+    data-mobile-menu
+    class={wide ? 'hidden border-t border-border lg:hidden' : 'hidden border-t border-border md:hidden'}
+  >
     <div class="mx-auto flex w-full max-w-6xl flex-col gap-1 px-4 py-4 sm:px-6">
       {
-        nav.map((item) => (
+        menu.map((item) => (
           <a
             href={item.href}
             class="rounded-lg px-3 py-2 text-sm text-muted-foreground hover:bg-muted hover:text-foreground"

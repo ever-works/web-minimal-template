@@ -1,0 +1,35 @@
+---
+import type { PageMeta } from '../lib/pages';
+
+interface Props {
+  pages: PageMeta[];
+}
+
+/** A bordered list of page links, each with its title and description. */
+const { pages } = Astro.props;
+---
+
+<ul
+  data-component="page-list"
+  class="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card"
+>
+  {
+    pages.map((page) => (
+      <li>
+        <a
+          href={`/pages/${page.slug}`}
+          class="group block px-6 py-4 transition-colors hover:bg-muted/50"
+        >
+          <span class="break-words font-medium transition-colors group-hover:text-primary">
+            {page.title}
+          </span>
+          {page.description && (
+            <span class="mt-1 block break-words text-sm text-muted-foreground">
+              {page.description}
+            </span>
+          )}
+        </a>
+      </li>
+    ))
+  }
+</ul>

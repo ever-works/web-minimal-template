@@ -16,8 +16,8 @@ static HTML — no runtime, no database.
 
 - **Landing page** composed of ready-made sections: hero, logo cloud, features, how-it-works,
   testimonials, pricing, FAQ, and a final CTA.
-- **Pages**: Home, About, Pricing, Contact (with a form), and a Markdown-powered **Blog** using
-  Astro content collections.
+- **Pages**: Home, About, Pricing, Contact (with a form), a Markdown-powered **Blog** and Markdown
+  **site pages** (optionally grouped in sections), using Astro content collections.
 - **One config to rebrand everything** — `apps/web/src/config/site.ts` holds all copy, navigation,
   pricing, testimonials, and footer.
 - **Light & dark themes** (system-aware, with a toggle), responsive layout, sitemap, and SEO meta.
@@ -57,7 +57,12 @@ pnpm --filter @ever-works/web-minimal preview
 2. Adjust the design tokens (colors, radius, fonts) in **`apps/web/src/styles/global.css`** (`@theme`).
 3. Add blog posts as Markdown files in **`apps/web/src/content/blog/`** (frontmatter: `title`,
    `description`, `date`, `author`). The three newest are also shown on the home page.
-4. Wire the contact form in **`apps/web/src/pages/contact.astro`** to your email/endpoint.
+4. Add site pages as Markdown files in **`apps/web/src/content/pages/`** (frontmatter: `title`,
+   `description`, optional numeric `order` and optional `section`). Each is published at
+   `/pages/<file name>` and linked from the header (as many as fit) and the footer. Pages that
+   share a `section` are grouped on a `/pages` index and in the footer, for a knowledge base or
+   docs; a site whose pages have no section has no `/pages` index.
+5. Wire the contact form in **`apps/web/src/pages/contact.astro`** to your email/endpoint.
 
 ## Deploy
 
