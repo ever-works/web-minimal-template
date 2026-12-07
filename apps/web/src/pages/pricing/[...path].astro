@@ -3,7 +3,7 @@ import type { GetStaticPaths } from 'astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Pricing from '../../components/Pricing.astro';
 import Faq from '../../components/Faq.astro';
-import { siteConfig } from '../../config/site';
+import { siteConfig } from '../../lib/site';
 import { hasPricingPage } from '../../lib/sections';
 
 // `/pricing` is built only when it has something to show (plans or FAQs);

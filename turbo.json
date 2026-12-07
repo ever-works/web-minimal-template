@@ -4,11 +4,23 @@
     "build": {
       "dependsOn": ["^build"],
       "outputs": ["dist/**"],
-      "env": ["NODE_ENV", "SITE_URL"]
+      "env": ["NODE_ENV", "SITE_URL", "DATA_REPOSITORY"],
+      "passThroughEnv": [
+        "GH_TOKEN",
+        "EVER_WORKS_SITE_GIT_TOKEN_URL",
+        "EVER_WORKS_SITE_GIT_TOKEN_SECRET"
+      ],
+      "cache": false
     },
     "dev": {
       "cache": false,
-      "persistent": true
+      "persistent": true,
+      "passThroughEnv": [
+        "DATA_REPOSITORY",
+        "GH_TOKEN",
+        "EVER_WORKS_SITE_GIT_TOKEN_URL",
+        "EVER_WORKS_SITE_GIT_TOKEN_SECRET"
+      ]
     },
     "typecheck": {},
     "clean": {

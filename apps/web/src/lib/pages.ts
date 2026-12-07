@@ -1,5 +1,6 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
-import { siteConfig, type NavItem } from '../config/site';
+import type { NavItem } from '../config/site';
+import { siteConfig } from './site';
 
 /**
  * Site pages: Markdown files in `src/content/pages/<slug>.md`, published at

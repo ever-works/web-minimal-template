@@ -1,13 +1,17 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 
-/** A blog post: a Markdown file in `src/content/blog` (see `src/content.config.ts`). */
+/**
+ * A blog post: a Markdown file in `src/content/blog`, or a post of the site's
+ * data repository (see `src/content.config.ts`).
+ */
 export type Post = CollectionEntry<'blog'>;
 
-/** Every post, newest first. */
+/**
+ * Every post, newest first. The web-template's comparison, so posts of the
+ * same day are listed in the same order on both templates.
+ */
 export async function getAllPosts(): Promise<Post[]> {
-  return (await getCollection('blog')).sort(
-    (a, b) => b.data.date.getTime() - a.data.date.getTime()
-  );
+  return (await getCollection('blog')).sort((a, b) => (a.data.date < b.data.date ? 1 : -1));
 }
 
 /**
