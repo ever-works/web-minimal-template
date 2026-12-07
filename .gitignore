@@ -8,6 +8,10 @@ dist
 .astro
 .turbo
 
+# the data repository, fetched at build time (apps/web/scripts/clone.cjs)
+.content
+.content.tmp-*
+
 # env
 .env
 .env*.local

@@ -1,29 +1,35 @@
 ---
-import { siteConfig } from '../config/site';
+import { siteConfig } from '../lib/site';
 import Icon from './Icon.astro';
+import Show from './Show.astro';
 const { features } = siteConfig;
+// Hidden when `siteConfig.features.items` is empty or missing. The section's
+// markup is evaluated even when it is not shown, so it reads only `items`.
+const items = features?.items ?? [];
 ---
 
-<section id="features" data-component="features" class="py-24 sm:py-28">
-  <div class="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
-    <div class="mx-auto max-w-2xl text-center">
-      <p class="text-sm font-semibold text-primary">{features.eyebrow}</p>
-      <h2 class="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">{features.title}</h2>
-      <p class="mt-4 text-muted-foreground">{features.subtitle}</p>
-    </div>
+<Show when={items.length > 0}>
+  <section id="features" data-component="features" class="py-24 sm:py-28">
+    <div class="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
+      <div class="mx-auto max-w-2xl text-center">
+        <p class="text-sm font-semibold text-primary">{features?.eyebrow}</p>
+        <h2 class="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">{features?.title}</h2>
+        <p class="mt-4 text-muted-foreground">{features?.subtitle}</p>
+      </div>
 
-    <div class="mt-16 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-      {
-        features.items.map((item) => (
-          <div data-component="feature-card" class="rounded-2xl border border-border bg-card p-6 transition-shadow hover:shadow-md">
-            <div data-part="icon" class="grid h-11 w-11 place-items-center rounded-xl bg-primary/10 text-primary">
-              <Icon name={item.icon} class="h-6 w-6" />
+      <div class="mt-16 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {
+          items.map((item) => (
+            <div data-component="feature-card" class="rounded-2xl border border-border bg-card p-6 transition-shadow hover:shadow-md">
+              <div data-part="icon" class="grid h-11 w-11 place-items-center rounded-xl bg-primary/10 text-primary">
+                <Icon name={item.icon} class="h-6 w-6" />
+              </div>
+              <h3 data-part="title" class="mt-5 text-lg font-semibold">{item.title}</h3>
+              <p data-part="description" class="mt-2 text-sm text-muted-foreground">{item.description}</p>
             </div>
-            <h3 data-part="title" class="mt-5 text-lg font-semibold">{item.title}</h3>
-            <p data-part="description" class="mt-2 text-sm text-muted-foreground">{item.description}</p>
-          </div>
-        ))
-      }
+          ))
+        }
+      </div>
     </div>
-  </div>
-</section>
+  </section>
+</Show>

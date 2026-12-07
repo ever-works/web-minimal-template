@@ -1,15 +1,10 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Icon from '../../components/Icon.astro';
-import { siteConfig } from '../../config/site';
-import { getCollection } from 'astro:content';
+import { siteConfig } from '../../lib/site';
+import { formatDate, getAllPosts } from '../../lib/blog';
 
-const posts = (await getCollection('blog')).sort(
-  (a, b) => b.data.date.getTime() - a.data.date.getTime()
-);
-
-const fmt = (d: Date) =>
-  d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+const posts = await getAllPosts();
 ---
 
 <BaseLayout
@@ -34,7 +29,7 @@ const fmt = (d: Date) =>
                 class="group block rounded-2xl border border-border bg-card p-6 transition-shadow hover:shadow-md"
               >
                 <div class="text-sm text-muted-foreground">
-                  {fmt(post.data.date)}
+                  {formatDate(post.data.date)}
                   {post.data.author && ` · ${post.data.author}`}
                 </div>
                 <h2 class="mt-2 text-xl font-semibold group-hover:text-primary">
