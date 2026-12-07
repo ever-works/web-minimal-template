@@ -72,8 +72,11 @@ server {
         try_files $uri =404;
     }
 
+    # Astro writes each route as <route>/index.html, so that comes first:
+    # /pages/index is then the Markdown page `index` (pages/index/index.html),
+    # not the /pages index (pages/index.html) that $uri.html would find.
     location / {
-        try_files $uri $uri.html $uri/index.html /index.html =404;
+        try_files $uri $uri/index.html $uri.html /index.html =404;
     }
 
     location = /healthz {

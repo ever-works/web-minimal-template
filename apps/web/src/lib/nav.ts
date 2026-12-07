@@ -1,7 +1,7 @@
 import type { NavItem } from '../config/site';
 
 /**
- * How many page links fit inline in the header: at most six links in all,
+ * How many page links fit in the header bar: at most six links in all,
  * and at most 64 characters of labels (a page title counts as at most 24,
  * since longer ones are truncated). That keeps the row inside the header at
  * the `lg` breakpoint; the other pages are in the mobile menu and the footer.

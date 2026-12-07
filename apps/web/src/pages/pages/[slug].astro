@@ -24,6 +24,8 @@ const section = page.section
   ? (await getPageSections()).find((group) => group.pages.some((p) => p.slug === page.slug))
   : undefined;
 const more = section ? morePagesInSection(section, page.slug, MORE_IN_SECTION) : [];
+// The ids Astro gives the page's own headings hold only letters, digits, `-`
+// and `_`: the `:` in `more-in-section:title` keeps it apart from them.
 ---
 
 <BaseLayout title={page.title} description={page.description || undefined}>
@@ -49,11 +51,11 @@ const more = section ? morePagesInSection(section, page.slug, MORE_IN_SECTION) :
       {
         section && more.length > 0 && (
           <aside
-            aria-labelledby="more-in-section"
+            aria-labelledby="more-in-section:title"
             data-component="more-in-section"
             class="mt-16 border-t border-border pt-10"
           >
-            <h2 id="more-in-section" class="text-lg font-semibold">
+            <h2 id="more-in-section:title" class="text-lg font-semibold">
               More in {section.title}
             </h2>
             <div class="mt-6">

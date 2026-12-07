@@ -109,7 +109,7 @@ function sectionAnchor(title: string, index: number, taken: Set<string>): string
   const base =
     title
       .normalize('NFKD')
-      .replace(/[̀-ͯ]/g, '')
+      .replace(/[\u0300-\u036f]/g, '')
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/^-+|-+$/g, '') || `section-${index + 1}`;
@@ -121,7 +121,7 @@ function sectionAnchor(title: string, index: number, taken: Set<string>): string
 
 /**
  * Element ids derived from a section's anchor (`<anchor>--title`). Anchors
- * never contain `--` (runs of other characters collapse into one hyphen),
+ * never contain `--` (each run of other characters becomes one hyphen),
  * so a derived id can never equal another section's anchor.
  */
 export function sectionTitleId(section: Pick<PageSection, 'anchor'>): string {
