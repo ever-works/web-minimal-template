@@ -317,7 +317,8 @@ const SAFE_PROTOCOL = /^(https?|ircs?|mailto|xmpp)$/i;
 /**
  * True for a URL without a scheme (`/about`, `#faq`, `page?x=1:2`) or with
  * http(s), irc(s), mailto or xmpp: react-markdown's `defaultUrlTransform`
- * rule, which web-template applies to the data repository's Markdown.
+ * rule. `isMarkdownUrl` adds `tel:` and `sms:` to it for the data repository's
+ * Markdown, as web-template does.
  */
 export function isSafeUrl(url: string): boolean {
   const colon = url.indexOf(':');
@@ -331,6 +332,20 @@ export function isSafeUrl(url: string): boolean {
     (numberSign !== -1 && colon > numberSign) ||
     SAFE_PROTOCOL.test(url.slice(0, colon))
   );
+}
+
+/** A phone number to call or text. */
+const PHONE_LINK = /^(tel|sms):/i;
+
+/**
+ * True for a URL the data repository's Markdown keeps, as web-template's
+ * `markdownUrl` (its `apps/web/lib/links.ts`) does: relative, http(s), mailto,
+ * irc(s), xmpp (`isSafeUrl`), `tel:` or `sms:`, and never a script link
+ * (`isScriptLink`).
+ */
+export function isMarkdownUrl(url: string): boolean {
+  if (isScriptLink(url)) return false;
+  return isSafeUrl(url) || PHONE_LINK.test(url);
 }
 
 const SCRIPT_SCHEME = /^(javascript|vbscript|data)$/i;
