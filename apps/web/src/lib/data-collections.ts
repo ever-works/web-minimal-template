@@ -1,7 +1,7 @@
 import { isUnifiedProcessor, unified, type MarkdownRenderer } from '@astrojs/markdown-remark';
 import type { Loader, LoaderContext } from 'astro/loaders';
 import { emptyCollection } from './content-loaders';
-import { getDataEntries, isSafeUrl, type DataPage, type DataPost } from './data-repository';
+import { getDataEntries, isMarkdownUrl, type DataPage, type DataPost } from './data-repository';
 
 /** A hast node, as far as `rehypeLikeReactMarkdown` looks at it. */
 interface HastNode {
@@ -32,8 +32,9 @@ const URL_PROPERTIES = [
  * rehype plugin: the data repository is content, not the site's code, so
  * its Markdown gets what web-template's react-markdown gives it. HTML written
  * in it is shown as text instead of being put into the page, and a link or
- * image whose URL is not http(s), mailto, irc(s), xmpp or relative
- * (`javascript:`, `data:`, `tel:`) is emptied.
+ * image whose URL is not relative, http(s), mailto, irc(s), xmpp, `tel:` or
+ * `sms:` (`isMarkdownUrl`), or that is a script link (`javascript:`, `data:`),
+ * is emptied.
  */
 function rehypeLikeReactMarkdown() {
   const visit = (node: HastNode): void => {
@@ -45,7 +46,7 @@ function rehypeLikeReactMarkdown() {
           const value = properties[key];
           if (value === undefined || value === null) continue;
           const url = Array.isArray(value) ? value.join(' ') : String(value);
-          if (!isSafeUrl(url)) properties[key] = '';
+          if (!isMarkdownUrl(url)) properties[key] = '';
         }
       }
       visit(child);
