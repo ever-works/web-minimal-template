@@ -1,0 +1,53 @@
+---
+import Show from './Show.astro';
+import { getPageSections, sectionHref } from '../lib/pages';
+
+/** How many pages a section's footer column lists before its "View all" link. */
+const SECTION_LINKS = 5;
+
+// The pages that have a section, one column per section, above the footer
+// columns. Nothing on a site whose pages have no section.
+const sections = await getPageSections();
+---
+
+<Show when={sections.length > 0}>
+  <nav
+    aria-label="Sections"
+    data-component="footer-sections"
+    class="mb-12 grid gap-10 border-b border-border pb-12 sm:grid-cols-2 lg:grid-cols-4"
+  >
+    {
+      sections.map((section) => (
+        <div class="min-w-0">
+          <h3 class="break-words text-sm font-semibold">
+            <a href={sectionHref(section)} class="transition-colors hover:text-primary">
+              {section.title}
+            </a>
+          </h3>
+          <ul class="mt-4 space-y-3">
+            {section.pages.slice(0, SECTION_LINKS).map((page) => (
+              <li>
+                <a
+                  href={`/pages/${page.slug}`}
+                  class="break-words text-sm text-muted-foreground transition-colors hover:text-foreground"
+                >
+                  {page.title}
+                </a>
+              </li>
+            ))}
+            {section.pages.length > SECTION_LINKS && (
+              <li>
+                <a
+                  href={sectionHref(section)}
+                  class="text-sm font-medium text-foreground transition-colors hover:text-primary"
+                >
+                  View all<span class="sr-only"> in {section.title}</span>
+                </a>
+              </li>
+            )}
+          </ul>
+        </div>
+      ))
+    }
+  </nav>
+</Show>
