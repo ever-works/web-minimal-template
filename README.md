@@ -82,21 +82,25 @@ fetch it into `apps/web/.content/` (`apps/web/scripts/clone.cjs`), then the buil
 | `GH_TOKEN` | A read token for a private repository on GitHub. It is only sent to `https://github.com` and never logged. |
 | `EVER_WORKS_SITE_GIT_TOKEN_URL`, `EVER_WORKS_SITE_GIT_TOKEN_SECRET` | The Ever Works token broker, used instead of `GH_TOKEN` when both are set. |
 
-They are read from the environment, else from `apps/web/.env` files (as Astro reads them).
+They are read from the environment, else from `apps/web/.env` files (as `astro build` and `astro dev`
+read them; with another `--mode` or a `vite.envDir`, set them in the environment).
 
 What the build reads:
 
 - **`site.yml`** (`version: 1`): the `SiteConfig` keys of `src/config/site.ts` except `url` (the
   site keeps `SITE_URL`), plus `kind` (`blog`, `website`, `knowledge-base` or `landing-page`) and
   `author` (the byline of a blog's posts). Each key it sets replaces the committed value; a key it
-  leaves out, or sets with the wrong shape, keeps the committed value (and the build log says so).
+  leaves out, or sets with the wrong shape, keeps the committed value (and the build log says so); a
+  link must be http(s), mailto or relative.
   `about` is the exception: without it, the About page shows the built-in story.
 - **`data/<slug>/<slug>.yml`** + **`<slug>.md`**: one entry per folder (`name`, `description`,
   `updated_at`, `order`, `category`; the body in the `.md` file). A blog's entries are its posts
   (dated by `updated_at`); a website's are its pages (`/pages/<slug>`, in `order`); a knowledge base's
   are pages listed under their category's name from `categories.yml`. They replace
   `src/content/blog` (and `src/content/pages` for a website or knowledge base); a landing page has no
-  posts. HTML written in their Markdown is shown as text, and their images are left as written.
+  posts. As on web-template, HTML written in their Markdown is shown as text, a link or image that is
+  not http(s), mailto or relative (`javascript:`, `data:`) is emptied, quotes stay as written, and
+  images are left as written.
 
 When the repository cannot be fetched (unreachable, private without a token, not a URL), has no
 usable `site.yml`, or holds an entry that cannot be read, the build still succeeds with the committed

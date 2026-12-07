@@ -1,4 +1,5 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
+import { getDataEntries } from './data-repository';
 
 /**
  * A blog post: a Markdown file in `src/content/blog`, or a post of the site's
@@ -7,11 +8,24 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 export type Post = CollectionEntry<'blog'>;
 
 /**
- * Every post, newest first. The web-template's comparison, so posts of the
- * same day are listed in the same order on both templates.
+ * Every post, newest first. A data repository's posts come in web-template's
+ * order: its comparison never answers "same day", which lists posts of the
+ * same day in the reverse of the repository's folder order.
  */
 export async function getAllPosts(): Promise<Post[]> {
-  return (await getCollection('blog')).sort((a, b) => (a.data.date < b.data.date ? 1 : -1));
+  const posts = await getCollection('blog');
+  const fromRepository = getDataEntries()?.posts;
+  if (fromRepository) {
+    const rank = new Map(
+      [...fromRepository]
+        .sort((a, b) => (a.date < b.date ? 1 : -1))
+        .map((post, index) => [post.slug, index])
+    );
+    if (posts.every((post) => rank.has(post.id))) {
+      return posts.sort((a, b) => rank.get(a.id)! - rank.get(b.id)!);
+    }
+  }
+  return posts.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 }
 
 /**

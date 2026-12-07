@@ -23,7 +23,9 @@ import type { SiteConfig } from '../config/site';
  * `pages` collections (`src/content.config.ts`) read the entries.
  *
  * The same rules as the web-template's `lib/data-repository.ts`, so a
- * content Work renders the same on both templates.
+ * content Work renders the same on both templates. One more check: a link
+ * in the copy must be http(s), mailto or relative (`isSafeUrl`), as
+ * web-template's React blocks `javascript:` links and Astro does not.
  */
 
 /**
@@ -116,7 +118,7 @@ function dataRepositoryValue(): string {
   const fromEnvironment = process.env.DATA_REPOSITORY;
   if (fromEnvironment !== undefined) return fromEnvironment.trim();
   const mode = import.meta.env.MODE;
-  let value = '';
+  let value: string | undefined;
   for (const name of ['.env', '.env.local', `.env.${mode}`, `.env.${mode}.local`]) {
     try {
       const file = util.parseEnv(fs.readFileSync(path.join(process.cwd(), name), 'utf8'));
@@ -125,6 +127,12 @@ function dataRepositoryValue(): string {
       // No such file (or one that cannot be read): the next one.
     }
   }
+  if (value === undefined) return '';
+  // `astro build` copies the .env files into the environment after the
+  // content is loaded and before the pages are rendered, expanding `$NAME`
+  // in them. The environment wins over the files there, so setting it here
+  // keeps the value read above (and by clone.cjs) for the whole build.
+  process.env.DATA_REPOSITORY = value;
   return value.trim();
 }
 
@@ -297,7 +305,34 @@ function record<T extends object>(fields: { [K in keyof T]-?: Shape<T[K]> }): Sh
   };
 }
 
-const link = record<{ label: string; href: string }>({ label: text, href: text });
+const SAFE_PROTOCOL = /^(https?|ircs?|mailto|xmpp)$/i;
+
+/**
+ * True for a URL without a scheme (`/about`, `#faq`, `page?x=1:2`) or with
+ * http(s), irc(s), mailto or xmpp: react-markdown's `defaultUrlTransform`
+ * rule, which web-template applies to the data repository's Markdown.
+ */
+export function isSafeUrl(url: string): boolean {
+  const colon = url.indexOf(':');
+  const questionMark = url.indexOf('?');
+  const numberSign = url.indexOf('#');
+  const slash = url.indexOf('/');
+  return (
+    colon === -1 ||
+    (slash !== -1 && colon > slash) ||
+    (questionMark !== -1 && colon > questionMark) ||
+    (numberSign !== -1 && colon > numberSign) ||
+    SAFE_PROTOCOL.test(url.slice(0, colon))
+  );
+}
+
+/** A link's address: not `javascript:`, `data:` or another unsafe scheme. */
+const href: Shape<string> = (value, at) => {
+  const url = text(value, at);
+  return isSafeUrl(url) ? url : fail(at, 'an http(s), mailto or relative link');
+};
+
+const link = record<{ label: string; href: string }>({ label: text, href });
 
 type Copy = Omit<SiteConfig, 'url'>;
 

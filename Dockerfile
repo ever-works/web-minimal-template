@@ -77,8 +77,9 @@ ARG SITE_URL=""
 # The read token for a private data repository: GH_TOKEN, and, when Ever Works
 # runs the site git-token broker, its URL + this site's secret. BuildKit
 # secrets: never in a layer, the image history or a build record. The data
-# checkout (.content/) is removed in the same step, so no layer keeps it: the
-# image only needs the pages built from it (apps/web/dist).
+# checkout (.content/, with its git history) is removed in the same step, so
+# no layer keeps it. The builder keeps only what the site publishes (the pages
+# in apps/web/dist and Astro's content cache), and the image only the pages.
 RUN --mount=type=secret,id=gh_token \
     --mount=type=secret,id=site_git_token_url \
     --mount=type=secret,id=site_git_token_secret \
