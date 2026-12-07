@@ -99,8 +99,8 @@ What the build reads:
   are pages listed under their category's name from `categories.yml`. They replace
   `src/content/blog` (and `src/content/pages` for a website or knowledge base); a landing page has no
   posts. As on web-template, HTML written in their Markdown is shown as text, a link or image that is
-  not http(s), mailto, irc(s), xmpp or relative (`javascript:`, `data:`, `tel:`) is emptied, quotes
-  stay as written, and images are left as written.
+  not relative, http(s), mailto, irc(s), xmpp, `tel:` or `sms:`, or that is a `javascript:`,
+  `vbscript:` or `data:` URL, is emptied, quotes stay as written, and images are left as written.
 
 When the repository cannot be fetched (unreachable, private without a token, not a URL), has no
 usable `site.yml`, or holds an entry that cannot be read, the build still succeeds with the committed
