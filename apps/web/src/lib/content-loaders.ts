@@ -151,16 +151,19 @@ function waitForMarkdown(
   let arrived: [WatchEvent, string][] = [];
   const tryLoad = async () => {
     do {
+      // A newer load of the folder took over.
+      if (stopped) return;
       again = false;
       arrived = [];
       if (!hasMarkdown(dir, recursive)) continue;
       const added: [WatchEvent, Listener][] = [];
-      const noting = new Proxy(watcher, {
+      const noting: typeof watcher = new Proxy(watcher, {
         get: (target, prop, receiver) =>
-          prop === 'on'
+          prop === 'on' || prop === 'addListener'
             ? (event: WatchEvent, listener: Listener) => {
                 added.push([event, listener]);
-                return target.on(event, listener);
+                target.on(event, listener);
+                return noting;
               }
             : Reflect.get(target, prop, receiver)
       });
