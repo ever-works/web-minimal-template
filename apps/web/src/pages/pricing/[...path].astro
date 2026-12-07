@@ -1,0 +1,19 @@
+---
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Pricing from '../../components/Pricing.astro';
+import Faq from '../../components/Faq.astro';
+import { siteConfig } from '../../config/site';
+import { hasPricingPage } from '../../lib/sections';
+
+// `/pricing` is built only when it has something to show (plans or FAQs);
+// otherwise there is no such page (a 404, and not in the sitemap). A rest
+// parameter lets `getStaticPaths` decide: its only path is `/pricing` itself.
+export const getStaticPaths = (() =>
+  hasPricingPage() ? [{ params: { path: undefined } }] : []) satisfies GetStaticPaths;
+---
+
+<BaseLayout title="Pricing" description={`Simple, transparent pricing for ${siteConfig.name}.`}>
+  <Pricing />
+  <Faq />
+</BaseLayout>

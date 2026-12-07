@@ -49,10 +49,14 @@ pnpm --filter @ever-works/web-minimal preview
 
 ## Customize
 
-1. Edit **`apps/web/src/config/site.ts`** — name, tagline, nav, hero, features, pricing, FAQ, footer.
+1. Edit **`apps/web/src/config/site.ts`** — name, tagline, nav, hero, features, pricing, FAQ, footer,
+   and optionally the About page copy (`about`; without it `/about` tells the template's own story).
+   Home sections are optional: a section whose list is empty (logos, features, steps,
+   testimonials, pricing plans, FAQ) is not shown, links to it are dropped from the header, footer
+   and hero, and `/pricing` is only built when it has plans or FAQs.
 2. Adjust the design tokens (colors, radius, fonts) in **`apps/web/src/styles/global.css`** (`@theme`).
 3. Add blog posts as Markdown files in **`apps/web/src/content/blog/`** (frontmatter: `title`,
-   `description`, `date`, `author`).
+   `description`, `date`, `author`). The three newest are also shown on the home page.
 4. Wire the contact form in **`apps/web/src/pages/contact.astro`** to your email/endpoint.
 
 ## Deploy

@@ -1,6 +1,10 @@
 ---
 import { siteConfig } from '../config/site';
 import Icon from './Icon.astro';
+import { liveLinks } from '../lib/sections';
+
+// The nav without links to sections the site does not show.
+const nav = liveLinks(siteConfig.nav);
 ---
 
 <header data-component="site-header" class="sticky top-0 z-50 border-b border-border bg-background/80 backdrop-blur-md">
@@ -14,7 +18,7 @@ import Icon from './Icon.astro';
 
     <nav class="hidden items-center gap-8 md:flex">
       {
-        siteConfig.nav.map((item) => (
+        nav.map((item) => (
           <a href={item.href} class="text-sm text-muted-foreground transition-colors hover:text-foreground">
             {item.label}
           </a>
@@ -53,7 +57,7 @@ import Icon from './Icon.astro';
   <div data-mobile-menu class="hidden border-t border-border md:hidden">
     <div class="mx-auto flex w-full max-w-6xl flex-col gap-1 px-4 py-4 sm:px-6">
       {
-        siteConfig.nav.map((item) => (
+        nav.map((item) => (
           <a
             href={item.href}
             class="rounded-lg px-3 py-2 text-sm text-muted-foreground hover:bg-muted hover:text-foreground"
