@@ -61,7 +61,9 @@ pnpm --filter @ever-works/web-minimal preview
    `description`, optional numeric `order` and optional `section`). Each is published at
    `/pages/<file name>` and linked from the header (as many as fit) and the footer. Pages that
    share a `section` are grouped on a `/pages` index and in the footer, for a knowledge base or
-   docs; a site whose pages have no section has no `/pages` index.
+   docs; a site whose pages have no section has no `/pages` index. (A page named `index.md` is
+   served at `/pages/index` by the Docker image's nginx; a host that looks for `pages/index.html`
+   before `pages/index/index.html`, as `astro preview` does, shows the `/pages` index there.)
 5. Wire the contact form in **`apps/web/src/pages/contact.astro`** to your email/endpoint.
 
 ## Deploy

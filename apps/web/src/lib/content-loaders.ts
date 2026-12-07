@@ -19,13 +19,15 @@ export function emptyCollection(store: LoaderContext['store']): void {
 const isHidden = (name: string) => name.startsWith('.');
 
 /**
- * True when the glob loader may find a `.md` file in `dir` (at its top
- * level, or anywhere below it): one whose path has no hidden (`.name`) file
- * or folder in it, as the glob skips those.
+ * True when the glob loader finds a `.md` file in `dir` (at its top level,
+ * or anywhere below it): one whose path has no hidden (`.name`) file or
+ * folder in it, as the glob skips those. Links are followed, as the glob
+ * follows them (each folder is looked into once).
  */
-function hasMarkdown(dir: string, recursive: boolean): boolean {
+function hasMarkdown(dir: string, recursive: boolean, seen = new Set<string>()): boolean {
   let entries: fs.Dirent[];
   try {
+    seen.add(fs.realpathSync(dir));
     entries = fs.readdirSync(dir, { recursive, withFileTypes: true });
   } catch {
     return false;
@@ -34,12 +36,12 @@ function hasMarkdown(dir: string, recursive: boolean): boolean {
     const file = path.join(entry.parentPath, entry.name);
     if (path.relative(dir, file).split(path.sep).some(isHidden)) return false;
     if (entry.isSymbolicLink()) {
-      // The glob follows links, which this listing does not: a linked
-      // folder may hold one (it is left to the glob to look).
       try {
-        return fs.statSync(file).isDirectory() ? recursive : entry.name.endsWith('.md');
+        if (!fs.statSync(file).isDirectory()) return entry.name.endsWith('.md');
+        const target = fs.realpathSync(file);
+        return recursive && !seen.has(target) && hasMarkdown(target, true, seen);
       } catch {
-        return false;
+        return false; // A broken link.
       }
     }
     return entry.isFile() && entry.name.endsWith('.md');
@@ -68,34 +70,62 @@ export function markdownFolder({
 }: MarkdownFolderOptions): Loader {
   const pattern = recursive ? '**/*.md' : '*.md';
   const inner = glob(generateId ? { pattern, base, generateId } : { pattern, base });
-  // In `astro dev`, the listener that waits for an empty folder's first file.
-  let waiting: ((added: string) => void) | undefined;
+  // In `astro dev`: stops the listeners that wait for an empty folder's first
+  // file, and the load they started, if one is running.
+  let stopWaiting: (() => void) | undefined;
+  let waitingLoad: Promise<void> | undefined;
   return {
     name: 'markdown-folder',
     load: async (context) => {
-      const { watcher, logger } = context;
-      if (waiting) watcher?.off('add', waiting);
-      waiting = undefined;
+      stopWaiting?.();
+      // Never two loads of the folder at once.
+      await waitingLoad;
       const dir = fileURLToPath(new URL(base.replace(/\/?$/, '/'), context.config.root));
       if (hasMarkdown(dir, recursive)) {
         await inner.load(context);
         return;
       }
       emptyCollection(context.store);
+      const { watcher, logger } = context;
       if (!watcher) return;
       // The glob loader watches a folder only once it has files: load it
-      // when the first one is added, so `astro dev` needs no restart.
-      const onAdd = () => {
-        if (waiting !== onAdd || !hasMarkdown(dir, recursive)) return;
-        watcher.off('add', onAdd);
-        waiting = undefined;
-        inner.load(context).catch((error: unknown) => {
-          logger.error(`Could not load ${base}: ${error instanceof Error ? error.message : error}`);
+      // when the first one is added, so `astro dev` needs no restart. Until
+      // a load succeeds (a page with broken front matter fails it), each
+      // added or changed file tries again.
+      let again = false;
+      const tryLoad = async () => {
+        do {
+          again = false;
+          if (!hasMarkdown(dir, recursive)) continue;
+          try {
+            await inner.load(context);
+            stop();
+            return;
+          } catch (error) {
+            logger.error(
+              `Could not load ${base}: ${error instanceof Error ? error.message : error}`
+            );
+          }
+        } while (again);
+      };
+      const onFile = () => {
+        if (waitingLoad) {
+          again = true;
+          return;
+        }
+        waitingLoad = tryLoad().finally(() => {
+          waitingLoad = undefined;
         });
       };
-      waiting = onAdd;
+      const stop = () => {
+        watcher.off('add', onFile);
+        watcher.off('change', onFile);
+        if (stopWaiting === stop) stopWaiting = undefined;
+      };
+      stopWaiting = stop;
       watcher.add(dir);
-      watcher.on('add', onAdd);
+      watcher.on('add', onFile);
+      watcher.on('change', onFile);
     }
   };
 }
