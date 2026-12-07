@@ -3,21 +3,23 @@ import { siteConfig } from '../config/site';
 import Icon from './Icon.astro';
 import Show from './Show.astro';
 const { pricing } = siteConfig;
-// Hidden when `siteConfig.pricing.plans` is empty.
+// Hidden when `siteConfig.pricing.plans` is empty or missing. The section's
+// markup is evaluated even when it is not shown, so it reads only `plans`.
+const plans = pricing?.plans ?? [];
 ---
 
-<Show when={pricing?.plans?.length}>
+<Show when={plans.length > 0}>
   <section id="pricing" data-component="pricing" class="py-24 sm:py-28">
     <div class="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
       <div class="mx-auto max-w-2xl text-center">
-        <p class="text-sm font-semibold text-primary">{pricing.eyebrow}</p>
-        <h2 class="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">{pricing.title}</h2>
-        <p class="mt-4 text-muted-foreground">{pricing.subtitle}</p>
+        <p class="text-sm font-semibold text-primary">{pricing?.eyebrow}</p>
+        <h2 class="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">{pricing?.title}</h2>
+        <p class="mt-4 text-muted-foreground">{pricing?.subtitle}</p>
       </div>
 
       <div class="mx-auto mt-16 grid max-w-5xl gap-6 lg:grid-cols-3">
         {
-          pricing.plans.map((plan) => (
+          plans.map((plan) => (
             <div
               data-component="pricing-card"
               data-featured={plan.highlighted ? '' : undefined}

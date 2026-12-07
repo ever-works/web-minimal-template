@@ -3,16 +3,18 @@ import { siteConfig } from '../config/site';
 import Icon from './Icon.astro';
 import Show from './Show.astro';
 const { faq } = siteConfig;
-// Hidden when `siteConfig.faq.items` is empty.
+// Hidden when `siteConfig.faq.items` is empty or missing. The section's
+// markup is evaluated even when it is not shown, so it reads only `items`.
+const items = faq?.items ?? [];
 ---
 
-<Show when={faq?.items?.length}>
+<Show when={items.length > 0}>
   <section id="faq" data-component="faq" class="py-24 sm:py-28">
     <div class="mx-auto w-full max-w-3xl px-4 sm:px-6 lg:px-8">
-      <h2 class="text-center text-3xl font-bold tracking-tight sm:text-4xl">{faq.title}</h2>
+      <h2 class="text-center text-3xl font-bold tracking-tight sm:text-4xl">{faq?.title}</h2>
       <div class="mt-12 divide-y divide-border rounded-2xl border border-border bg-card">
         {
-          faq.items.map((item) => (
+          items.map((item) => (
             <details data-component="faq-item" class="group" name="faq">
               <summary class="flex cursor-pointer list-none items-center justify-between gap-4 px-6 py-5 font-medium">
                 {item.question}

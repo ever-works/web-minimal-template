@@ -24,7 +24,9 @@ const SECTION_LINKS: Record<string, () => boolean> = {
 
 /** False only for a link to an optional section that is not shown. */
 export function isLiveHref(href: string): boolean {
-  const key = href.startsWith('#') ? `/${href}` : href;
+  // `#faq` is the home page's `/#faq`, and `/pricing/` is `/pricing`.
+  let key = href.startsWith('#') ? `/${href}` : href;
+  if (key.length > 1) key = key.replace(/\/+$/, '');
   return Object.hasOwn(SECTION_LINKS, key) ? SECTION_LINKS[key]() : true;
 }
 
