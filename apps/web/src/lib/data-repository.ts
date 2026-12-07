@@ -24,8 +24,9 @@ import type { SiteConfig } from '../config/site';
  *
  * The same rules as the web-template's `lib/data-repository.ts`, so a
  * content Work renders the same on both templates. One more check: a link
- * in the copy must be http(s), mailto or relative (`isSafeUrl`), as
- * web-template's React blocks `javascript:` links and Astro does not.
+ * in the copy may not be `javascript:`, `vbscript:` or `data:`
+ * (`isScriptLink`), as web-template's React blocks `javascript:` links and
+ * Astro does not.
  */
 
 /**
@@ -88,7 +89,13 @@ export interface DataEntries {
 }
 
 const LOG_PREFIX = '[data-repository]';
-const logged = new Set<string>();
+
+/**
+ * The lines already printed. The content loaders and the pages load separate
+ * copies of this module in one process, so the set lives on `globalThis`.
+ */
+const shared = globalThis as { __dataRepositoryLogged?: Set<string> };
+const logged = (shared.__dataRepositoryLogged ??= new Set<string>());
 
 /** One line per message and process (pages are read many times per build). */
 function log(level: 'info' | 'warn', message: string): void {
@@ -326,10 +333,27 @@ export function isSafeUrl(url: string): boolean {
   );
 }
 
-/** A link's address: not `javascript:`, `data:` or another unsafe scheme. */
+const SCRIPT_SCHEME = /^(javascript|vbscript|data)$/i;
+
+/**
+ * True for a `javascript:`, `vbscript:` or `data:` URL, read as a browser
+ * reads it: spaces and control characters before it are dropped, and tabs
+ * and line breaks inside it are removed (`java\tscript:` is `javascript:`).
+ * web-template's copy is rendered by React 19, which blocks `javascript:`
+ * links; every other scheme (`tel:`, `sms:`, ...) works there, and here too.
+ * `vbscript:` and `data:` are refused as well: a link the site did not write
+ * should not open a document the site did not write either.
+ */
+export function isScriptLink(url: string): boolean {
+  const cleaned = url.replace(/^[\x00-\x20]+/, '').replace(/[\t\n\r]/g, '');
+  const scheme = /^([a-z][a-z\d+.-]*):/i.exec(cleaned);
+  return scheme !== null && SCRIPT_SCHEME.test(scheme[1]);
+}
+
+/** A link's address in the copy: anything but a `javascript:`, `vbscript:` or `data:` URL. */
 const href: Shape<string> = (value, at) => {
   const url = text(value, at);
-  return isSafeUrl(url) ? url : fail(at, 'an http(s), mailto or relative link');
+  return isScriptLink(url) ? fail(at, 'a link that is not javascript:, vbscript: or data:') : url;
 };
 
 const link = record<{ label: string; href: string }>({ label: text, href });

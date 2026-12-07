@@ -10,7 +10,9 @@ export type Post = CollectionEntry<'blog'>;
 /**
  * Every post, newest first. A data repository's posts come in web-template's
  * order: its comparison never answers "same day", which lists posts of the
- * same day in the reverse of the repository's folder order.
+ * same day in the reverse of the repository's folder order. That order comes
+ * from the reader's own list (`getDataEntries`): the content store lists its
+ * entries by id, so it cannot carry it.
  */
 export async function getAllPosts(): Promise<Post[]> {
   const posts = await getCollection('blog');

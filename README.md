@@ -91,7 +91,7 @@ What the build reads:
   site keeps `SITE_URL`), plus `kind` (`blog`, `website`, `knowledge-base` or `landing-page`) and
   `author` (the byline of a blog's posts). Each key it sets replaces the committed value; a key it
   leaves out, or sets with the wrong shape, keeps the committed value (and the build log says so); a
-  link must be http(s), mailto or relative.
+  link may not be `javascript:`, `vbscript:` or `data:`.
   `about` is the exception: without it, the About page shows the built-in story.
 - **`data/<slug>/<slug>.yml`** + **`<slug>.md`**: one entry per folder (`name`, `description`,
   `updated_at`, `order`, `category`; the body in the `.md` file). A blog's entries are its posts
@@ -99,8 +99,8 @@ What the build reads:
   are pages listed under their category's name from `categories.yml`. They replace
   `src/content/blog` (and `src/content/pages` for a website or knowledge base); a landing page has no
   posts. As on web-template, HTML written in their Markdown is shown as text, a link or image that is
-  not http(s), mailto or relative (`javascript:`, `data:`) is emptied, quotes stay as written, and
-  images are left as written.
+  not http(s), mailto, irc(s), xmpp or relative (`javascript:`, `data:`, `tel:`) is emptied, quotes
+  stay as written, and images are left as written.
 
 When the repository cannot be fetched (unreachable, private without a token, not a URL), has no
 usable `site.yml`, or holds an entry that cannot be read, the build still succeeds with the committed

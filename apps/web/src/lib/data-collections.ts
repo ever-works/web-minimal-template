@@ -32,8 +32,8 @@ const URL_PROPERTIES = [
  * rehype plugin: the data repository is content, not the site's code, so
  * its Markdown gets what web-template's react-markdown gives it. HTML written
  * in it is shown as text instead of being put into the page, and a link or
- * image whose URL is not http(s), mailto or relative (`javascript:`,
- * `data:`) is emptied.
+ * image whose URL is not http(s), mailto, irc(s), xmpp or relative
+ * (`javascript:`, `data:`, `tel:`) is emptied.
  */
 function rehypeLikeReactMarkdown() {
   const visit = (node: HastNode): void => {
