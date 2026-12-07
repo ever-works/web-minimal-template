@@ -1,0 +1,15 @@
+---
+/**
+ * Renders its content only when `when` is truthy. Used instead of
+ * `{when && (...)}` around a whole section: inside an expression Astro
+ * drops the whitespace between tags, so the section would no longer render
+ * byte for byte as it did before it became optional.
+ */
+interface Props {
+  when: unknown;
+}
+const { when } = Astro.props;
+const html = when ? (await Astro.slots.render('default')).trim() : '';
+---
+
+<Fragment set:html={html} />

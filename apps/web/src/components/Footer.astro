@@ -1,5 +1,12 @@
 ---
 import { siteConfig } from '../config/site';
+import { liveLinks } from '../lib/sections';
+
+// Links to sections the site does not show are dropped, and a column left
+// without links with them.
+const columns = siteConfig.footer.columns
+  .map((col) => ({ ...col, links: liveLinks(col.links) }))
+  .filter((col) => col.links.length > 0);
 ---
 
 <footer data-component="site-footer" class="border-t border-border bg-muted/40">
@@ -16,7 +23,7 @@ import { siteConfig } from '../config/site';
       </div>
 
       {
-        siteConfig.footer.columns.map((col) => (
+        columns.map((col) => (
           <div>
             <h3 class="text-sm font-semibold">{col.title}</h3>
             <ul class="mt-4 space-y-3">
