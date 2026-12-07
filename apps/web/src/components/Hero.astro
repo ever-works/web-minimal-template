@@ -1,6 +1,7 @@
 ---
-import { siteConfig } from '../config/site';
+import { siteConfig } from '../lib/site';
 import Icon from './Icon.astro';
+import { isLiveHref } from '../lib/sections';
 const { hero } = siteConfig;
 ---
 
@@ -34,7 +35,7 @@ const { hero } = siteConfig;
         <Icon name="arrow-right" class="h-4 w-4" />
       </a>
       {
-        hero.secondary && (
+        hero.secondary && isLiveHref(hero.secondary.href) && (
           <a
             href={hero.secondary.href}
             class="inline-flex h-12 items-center justify-center rounded-lg border border-border bg-muted px-7 text-base font-medium text-foreground transition-colors hover:bg-border"

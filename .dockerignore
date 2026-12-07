@@ -2,7 +2,9 @@
 **/dist
 **/.astro
 **/.turbo
+**/.content
+**/.content.tmp-*
 **/.git
-**/.env
-**/.env.*.local
+**/.env*
+!**/.env.example
 **/npm-debug.log*

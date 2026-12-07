@@ -3,6 +3,11 @@
  *
  * Edit this file (by hand or via Ever Works AI generation) to turn the template
  * into a real product/landing site — every section reads from here.
+ *
+ * The same shape as the `SiteConfig` of the Next.js `web-template`
+ * (`apps/web/lib/site.config.ts`), so Ever Works writes the same copy for both.
+ * Optional sections: a home section whose list is empty is not shown (see
+ * `src/lib/sections.ts`), and `about` is optional (see `src/lib/about.ts`).
  */
 
 export interface NavItem {
@@ -17,6 +22,11 @@ export interface Feature {
   description: string;
 }
 
+export interface Step {
+  title: string;
+  description: string;
+}
+
 export interface PricingPlan {
   name: string;
   price: string;
@@ -27,7 +37,68 @@ export interface PricingPlan {
   highlighted?: boolean;
 }
 
-export const siteConfig = {
+export interface Testimonial {
+  quote: string;
+  author: string;
+  role: string;
+}
+
+export interface Faq {
+  question: string;
+  answer: string;
+}
+
+export interface AboutValue {
+  title: string;
+  description: string;
+}
+
+/**
+ * Copy for the About page (`/about`). Optional: when it is left out, the page
+ * shows the template's built-in story (see `src/lib/about.ts`).
+ */
+export interface AboutPage {
+  /** Small line above the title, e.g. "Our story". */
+  eyebrow?: string;
+  title: string;
+  /** One entry per paragraph. */
+  body: string[];
+  /** Shown as cards under the story; leave empty to show none. */
+  values?: AboutValue[];
+}
+
+export interface SiteConfig {
+  name: string;
+  domain: string;
+  url: string;
+  tagline: string;
+  description: string;
+  nav: NavItem[];
+  cta: { label: string; href: string };
+  hero: {
+    badge?: string;
+    title: string;
+    highlight: string;
+    subtitle: string;
+    primary: { label: string; href: string };
+    secondary?: { label: string; href: string };
+  };
+  logos: string[];
+  features: { eyebrow: string; title: string; subtitle: string; items: Feature[] };
+  steps: { eyebrow: string; title: string; subtitle: string; items: Step[] };
+  pricing: { eyebrow: string; title: string; subtitle: string; plans: PricingPlan[] };
+  testimonials: { eyebrow: string; title: string; items: Testimonial[] };
+  faq: { title: string; items: Faq[] };
+  finalCta: { title: string; subtitle: string; primary: { label: string; href: string } };
+  about?: AboutPage;
+  footer: {
+    columns: { title: string; links: NavItem[] }[];
+    social: { label: string; href: string }[];
+    legal: string;
+  };
+}
+
+export const siteConfig: SiteConfig = {
   name: 'Acme',
   domain: 'acme.com',
   url: import.meta.env.SITE_URL || 'https://acme.com',
@@ -39,7 +110,7 @@ export const siteConfig = {
     { label: 'Pricing', href: '/pricing' },
     { label: 'Blog', href: '/blog' },
     { label: 'About', href: '/about' }
-  ] as NavItem[],
+  ],
   cta: { label: 'Get started', href: '/contact' },
   hero: {
     badge: 'New — v2 is here',
@@ -87,7 +158,7 @@ export const siteConfig = {
         title: 'Human support',
         description: 'Real people, ready to help. We’re with you from first launch to full scale.'
       }
-    ] as Feature[]
+    ]
   },
   steps: {
     eyebrow: 'How it works',
@@ -128,7 +199,7 @@ export const siteConfig = {
         features: ['Everything in Pro', 'SSO & SAML', 'Dedicated success manager', 'SLA & audit logs'],
         cta: { label: 'Contact sales', href: '/contact' }
       }
-    ] as PricingPlan[]
+    ]
   },
   testimonials: {
     eyebrow: 'Loved by teams',
@@ -211,5 +282,3 @@ export const siteConfig = {
     legal: `© ${new Date().getFullYear()} Acme, Inc. All rights reserved.`
   }
 };
-
-export type SiteConfig = typeof siteConfig;

@@ -1,0 +1,19 @@
+---
+/**
+ * Prints its content only when `when` is truthy. Used instead of
+ * `{when && (...)}` around a whole section: inside an expression Astro
+ * drops the whitespace between tags, so the section would no longer render
+ * byte for byte as it did before it became optional.
+ *
+ * Astro evaluates a component's slot content whether or not it is printed,
+ * so the content must not assume that what `when` checks is there (read a
+ * list as `list ?? []` before it, not `config.list` inside it).
+ */
+interface Props {
+  when: unknown;
+}
+const { when } = Astro.props;
+const html = when && Astro.slots.has('default') ? (await Astro.slots.render('default')).trim() : '';
+---
+
+<Fragment set:html={html} />

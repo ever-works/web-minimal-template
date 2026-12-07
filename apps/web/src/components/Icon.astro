@@ -30,7 +30,22 @@ const icons: Record<string, string> = {
   moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/>'
 };
 
-const inner = icons[name] ?? icons.sparkles;
+/**
+ * The names Ever Works writes into generated copy (the lucide icons of the
+ * Next.js web-template), so the same copy shows the same icons on both.
+ */
+const aliases: Record<string, string> = {
+  Zap: 'zap',
+  ShieldCheck: 'shield',
+  Sparkles: 'sparkles',
+  BarChart3: 'chart',
+  Puzzle: 'puzzle',
+  Headphones: 'headphones'
+};
+
+// Own keys only: a name like `constructor` must not pick an object method.
+const key = Object.hasOwn(aliases, name) ? aliases[name] : name;
+const inner = Object.hasOwn(icons, key) ? icons[key] : icons.sparkles;
 ---
 
 <svg

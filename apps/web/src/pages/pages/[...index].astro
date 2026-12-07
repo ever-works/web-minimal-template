@@ -1,0 +1,77 @@
+---
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageList from '../../components/PageList.astro';
+import { siteConfig } from '../../lib/site';
+import { getAllPages, getPageSections, pagesIndexLabel, sectionTitleId } from '../../lib/pages';
+
+// Every page, grouped by its `section`. Only a site whose pages have
+// sections has this index; on any other site `/pages` is not built (a 404).
+// A rest parameter lets `getStaticPaths` decide: its only path is `/pages`.
+export const getStaticPaths = (async () =>
+  (await getPageSections()).length > 0
+    ? [{ params: { index: undefined } }]
+    : []) satisfies GetStaticPaths;
+
+const sections = await getPageSections();
+const others = (await getAllPages()).filter((page) => !page.section);
+const label = pagesIndexLabel();
+---
+
+<BaseLayout title={label} description={siteConfig.description}>
+  <section data-component="pages-index" class="py-24 sm:py-28">
+    <div class="mx-auto w-full max-w-3xl px-4 sm:px-6 lg:px-8">
+      <h1 class="text-4xl font-bold tracking-tight sm:text-5xl">{label}</h1>
+      {
+        siteConfig.description && (
+          <p class="mt-4 text-lg text-muted-foreground">{siteConfig.description}</p>
+        )
+      }
+      {
+        sections.length > 1 && (
+          <nav aria-label="Jump to section" class="mt-8 flex flex-wrap gap-x-6 gap-y-2">
+            {sections.map((section) => (
+              <a
+                href={`#${section.anchor}`}
+                class="text-sm text-muted-foreground transition-colors hover:text-foreground"
+              >
+                {section.title}
+              </a>
+            ))}
+          </nav>
+        )
+      }
+
+      <div class="mt-16 space-y-16">
+        {
+          sections.map((section) => (
+            <section
+              id={section.anchor}
+              aria-labelledby={sectionTitleId(section)}
+              class="scroll-mt-24"
+            >
+              <h2 id={sectionTitleId(section)} class="text-2xl font-semibold tracking-tight">
+                {section.title}
+              </h2>
+              <div class="mt-6">
+                <PageList pages={section.pages} />
+              </div>
+            </section>
+          ))
+        }
+        {
+          others.length > 0 && (
+            <section aria-labelledby="pages--other">
+              <h2 id="pages--other" class="text-2xl font-semibold tracking-tight">
+                Other pages
+              </h2>
+              <div class="mt-6">
+                <PageList pages={others} />
+              </div>
+            </section>
+          )
+        }
+      </div>
+    </div>
+  </section>
+</BaseLayout>
